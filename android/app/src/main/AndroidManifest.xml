@@ -1,5 +1,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<uses-permission android:name="android.permission.INTERNET"/>
+<!-- Android 13+ -->
+<uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+
+<!-- Android 12 and below compatibility -->
+<uses-permission 
+    android:name="android.permission.READ_EXTERNAL_STORAGE" 
+    android:maxSdkVersion="32" />
     <application
+        android:usesCleartextTraffic="true"
         android:label="flutter_project"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
