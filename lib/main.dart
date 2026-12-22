@@ -9,6 +9,7 @@ import 'ui/theme/app_theme.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  
   AudioLibraryService audioLibraryService = AudioLibraryService();
   FileTransferService fileTransferService = FileTransferService();
   AudioPlayerService audioPlayerService = AudioPlayerService();

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_project/service/audio_library.dart';
 import 'package:flutter_project/service/file_transfer.dart';
@@ -19,7 +17,7 @@ class ImportMusicScreen extends StatefulWidget {
 }
 
 class _ImportMusicScreenState extends State<ImportMusicScreen> {
-  late bool _running;
+  bool _running = false;
   String? _localIp;
 
   @override
@@ -27,7 +25,6 @@ class _ImportMusicScreenState extends State<ImportMusicScreen> {
     super.initState();
     _running = widget.fileTransferService.isRunning;
     _localIp = widget.fileTransferService.localIp;
-    unawaited(widget.audioLibraryService.startWatchingUploads());
   }
 
   Future<void> _toggleServer() async {

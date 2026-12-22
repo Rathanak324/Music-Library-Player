@@ -1,4 +1,4 @@
-import 'dart:async';
+
 
 import 'package:flutter/material.dart';
 import 'package:flutter_project/model/song.dart';
@@ -36,13 +36,7 @@ class _MainScreenState extends State<MainScreen> {
   @override
   void initState() {
     super.initState();
-    widget.audioLibraryService.songsChanged.addListener(_handleSongsChanged);
-    unawaited(widget.audioLibraryService.startWatchingUploads());
-    unawaited(_refreshFromDisk());
-  }
-
-  void _handleSongsChanged() {
-    unawaited(_refreshFromDisk());
+    _refreshFromDisk();
   }
 
   Future<void> _refreshFromDisk() async {
@@ -56,23 +50,16 @@ class _MainScreenState extends State<MainScreen> {
         _songs = List<Song>.unmodifiable(widget.musicLibraryService.songs);
       });
     } catch (e) {
-      if (!context.mounted) return;
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Failed to refresh library: $e')),
       );
     }
   }
 
-  void notifyLibraryMutated() {
-    if (!mounted) return;
-    setState(() {});
-  }
-
   @override
   void dispose() {
-    widget.audioLibraryService.songsChanged.removeListener(_handleSongsChanged);
-    unawaited(widget.fileTransferService.dispose());
-    widget.audioLibraryService.dispose();
+    widget.fileTransferService.dispose();
     widget.audioPlayerService.dispose();
     super.dispose();
   }
