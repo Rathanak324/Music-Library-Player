@@ -2,6 +2,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_project/model/song.dart';
 import 'package:flutter_project/service/audio_player.dart';
+import 'abbreviation_box.dart';
 
 class MusicLibrary extends StatelessWidget {
   const MusicLibrary({
@@ -62,6 +63,7 @@ class MusicLibrary extends StatelessWidget {
         initialData: audioPlayerService.player.state,
         builder: (context, snapshot) {
           final playerState = snapshot.data;
+          debugPrint('StreamBuilder ran (error: ${snapshot.error})');
 
           return ListView.builder(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -69,14 +71,20 @@ class MusicLibrary extends StatelessWidget {
             itemBuilder: (context, index) {
               final song = songs[index];
               final isCurrent = audioPlayerService.currentSong?.id == song.id;
-              final isPlaying = isCurrent && playerState == PlayerState.playing;
+              debugPrint('Building tile $index: "${song.title}"');
 
               return ListTile(
                 selected: isCurrent,
-                leading: Icon(
-                  isPlaying ? Icons.pause_circle : Icons.play_circle,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                leading: AbbreviationBox(
+                  title: song.title,
+                  isHighlighted: isCurrent,
                 ),
-                title: Text(song.title),
+                title: Text(
+                  song.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 onTap: () => _onSongTap(context, song),
               );
             },

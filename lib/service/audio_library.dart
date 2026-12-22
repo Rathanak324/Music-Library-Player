@@ -31,8 +31,11 @@ class AudioLibraryService {
     final songs = <Song>[];
 
     try {
-      if (await _downloadDir.exists()) {
-        await for (final entity in _downloadDir.list(followLinks: false)) {
+      final exists = await _downloadDir.exists();
+      
+      if (exists) {
+        await for (final entity in _downloadDir.list(followLinks: false))
+         {
           if (entity is File && entity.path.toLowerCase().endsWith('.mp3')) {
             final stat = await entity.stat();
             final fileName = entity.uri.pathSegments.last;
