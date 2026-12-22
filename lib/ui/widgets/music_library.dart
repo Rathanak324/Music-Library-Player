@@ -62,8 +62,6 @@ class MusicLibrary extends StatelessWidget {
         stream: audioPlayerService.player.onPlayerStateChanged,
         initialData: audioPlayerService.player.state,
         builder: (context, snapshot) {
-          final playerState = snapshot.data;
-          debugPrint('StreamBuilder ran (error: ${snapshot.error})');
 
           return ListView.builder(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -71,7 +69,6 @@ class MusicLibrary extends StatelessWidget {
             itemBuilder: (context, index) {
               final song = songs[index];
               final isCurrent = audioPlayerService.currentSong?.id == song.id;
-              debugPrint('Building tile $index: "${song.title}"');
 
               return ListTile(
                 selected: isCurrent,
