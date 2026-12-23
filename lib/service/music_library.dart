@@ -220,7 +220,8 @@ class MusicLibraryService {
     return recent;
   }
 
-  List<Song> sortSongsByTitle({bool ascending = true}) {
+  List<Song> sortSongsByTitle({bool ascending = true, List<Song>? songList}) {
+    final songs = songList ?? this.songs;
     final sorted = [...songs];
     sorted.sort(
       (a, b) => ascending
@@ -230,7 +231,8 @@ class MusicLibraryService {
     return sorted;
   }
 
-  List<Song> sortSongsByDateAdded({bool ascending = true}) {
+  List<Song> sortSongsByDateAdded({bool ascending = true, List<Song>? songList}) {
+    final songs = songList ?? this.songs;
     final sorted = [...songs];
     sorted.sort(
       (a, b) => ascending

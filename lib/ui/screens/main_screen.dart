@@ -33,10 +33,10 @@ class _MainScreenState extends State<MainScreen> {
   @override
   void initState() {
     super.initState();
-    _refreshFromDisk();
+    refreshFromDisk();
   }
 
-  Future<void> _onSongTap(Song song) async {
+  Future<void> onSongTap(Song song) async {
     final playerService = widget.audioPlayerService;
 
     if (playerService.currentSong?.id == song.id) {
@@ -55,7 +55,7 @@ class _MainScreenState extends State<MainScreen> {
     setState(() {});
   }
 
-  Future<void> _refreshFromDisk() async {
+  Future<void> refreshFromDisk() async {
     final diskSongs = await widget.audioLibraryService.loadDeviceAudios();
     if (!mounted) return;
 
@@ -70,12 +70,12 @@ class _MainScreenState extends State<MainScreen> {
         index: currentIndex,
         children: [
           HomeScreen(
-            onRefresh: _refreshFromDisk,
+            onRefresh: refreshFromDisk,
             musicLibraryService: widget.musicLibraryService,
-            onSongTap: _onSongTap,
+            onSongTap: onSongTap,
           ),
-          const MusicLibraryScreen(),
-          const PlaylistLibraryScreen(),
+          MusicLibraryScreen(audioPlayerService: widget.audioPlayerService, musicLibraryService: widget.musicLibraryService, onRefresh: refreshFromDisk, onSongTap: onSongTap),
+          PlaylistLibraryScreen(),
           ImportMusicScreen(
             audioLibraryService: widget.audioLibraryService,
             fileTransferService: widget.fileTransferService,
