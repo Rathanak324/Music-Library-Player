@@ -1,4 +1,3 @@
-import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_project/model/song.dart';
 import 'package:flutter_project/service/audio_player.dart';
@@ -42,33 +41,26 @@ class MusicLibrary extends StatelessWidget {
     }
 
     return _wrapRefresh(
-      StreamBuilder<PlayerState>(
-        stream: audioPlayerService.player.onPlayerStateChanged,
-        initialData: audioPlayerService.player.state,
-        builder: (context, snapshot) {
+      ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        itemCount: songs.length,
+        itemBuilder: (context, index) {
+          final song = songs[index];
+          final isCurrent = audioPlayerService.currentSong?.id == song.id;
 
-          return ListView.builder(
-            physics: const AlwaysScrollableScrollPhysics(),
-            itemCount: songs.length,
-            itemBuilder: (context, index) {
-              final song = songs[index];
-              final isCurrent = audioPlayerService.currentSong?.id == song.id;
-
-              return ListTile(
-                selected: isCurrent,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                leading: AbbreviationBox(
-                  title: song.title,
-                  isHighlighted: isCurrent,
-                ),
-                title: Text(
-                  song.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                onTap: () => onSongTap(songs[index]),
-              );
-            },
+          return ListTile(
+            selected: isCurrent,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            leading: AbbreviationBox(
+              title: song.title,
+              isHighlighted: isCurrent,
+            ),
+            title: Text(
+              song.title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            onTap: () => onSongTap(songs[index]),
           );
         },
       ),

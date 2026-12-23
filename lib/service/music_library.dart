@@ -38,20 +38,15 @@ class MusicLibraryService {
   }
 
   void addPlaylist({
-    required String playlistId,
     required String playlistName,
     DateTime? dateAdded,
+    String? description,
   }) {
-    final existing = _findPlaylistOrNull(playlistId);
-    if (existing != null) {
-      throw Exception('Playlist $playlistId already exists');
-    }
-
     playlists.add(
       Playlist(
-        id: playlistId,
         name: playlistName,
         dateCreated: dateAdded ?? DateTime.now(),
+        description: description,
       ),
     );
   }
@@ -64,10 +59,7 @@ class MusicLibraryService {
     playlists.removeWhere((p) => p.id == playlistId);
   }
 
-  void addSongToPlaylist({
-    required String songId,
-    required String playlistId,
-  }) {
+  void addSongToPlaylist({required String songId, required String playlistId}) {
     final song = _findSongOrNull(songId);
     final playlist = _findPlaylistOrNull(playlistId);
 
@@ -130,7 +122,8 @@ class MusicLibraryService {
     final words = title.toLowerCase().split(RegExp(r'\s+'));
     return songs
         .where(
-          (song) => words.every((word) => song.title.toLowerCase().contains(word)),
+          (song) =>
+              words.every((word) => song.title.toLowerCase().contains(word)),
         )
         .toList();
   }
@@ -172,11 +165,7 @@ class MusicLibraryService {
       throw Exception('Song $songId not found');
     }
 
-    playbackHistory.add(
-      PlaybackHistory(
-        song: song,
-      ),
-    );
+    playbackHistory.add(PlaybackHistory(song: song));
   }
 
   void resetPlaybackHistoryEveryMonth() {
@@ -199,10 +188,7 @@ class MusicLibraryService {
     final ranked = [...songs];
     ranked.sort((a, b) => getPlayCount(b.id).compareTo(getPlayCount(a.id)));
 
-    return ranked
-        .where((song) => getPlayCount(song.id) > 0)
-        .take(10)
-        .toList();
+    return ranked.where((song) => getPlayCount(song.id) > 0).take(10).toList();
   }
 
   List<Song> getRecentlyListenedFromHistory() {
@@ -231,7 +217,10 @@ class MusicLibraryService {
     return sorted;
   }
 
-  List<Song> sortSongsByDateAdded({bool ascending = true, List<Song>? songList}) {
+  List<Song> sortSongsByDateAdded({
+    bool ascending = true,
+    List<Song>? songList,
+  }) {
     final songs = songList ?? this.songs;
     final sorted = [...songs];
     sorted.sort(
@@ -242,8 +231,11 @@ class MusicLibraryService {
     return sorted;
   }
 
-  List<Playlist> sortPlaylistsByTitle({bool ascending = true}) {
-    final sorted = [...playlists];
+  List<Playlist> sortPlaylistsByTitle({
+    bool ascending = true,
+    List<Playlist>? playlistList,
+  }) {
+    final sorted = [...(playlistList ?? playlists)];
     sorted.sort(
       (a, b) => ascending
           ? a.name.toLowerCase().compareTo(b.name.toLowerCase())
@@ -252,14 +244,31 @@ class MusicLibraryService {
     return sorted;
   }
 
-  List<Playlist> sortPlaylistByDateAdded({bool ascending = true}) {
-    final sorted = [...playlists];
+  List<Playlist> sortPlaylistByDateAdded({
+    bool ascending = true,
+    List<Playlist>? playlistList,
+  }) {
+    final sorted = [...(playlistList ?? playlists)];
     sorted.sort(
       (a, b) => ascending
           ? a.dateCreated.compareTo(b.dateCreated)
           : b.dateCreated.compareTo(a.dateCreated),
     );
     return sorted;
+  }
+
+  List<Playlist> searchPlaylistsByName(String name) {
+    if (name.trim().isEmpty) {
+      return [];
+    }
+
+    final words = name.toLowerCase().split(RegExp(r'\s+'));
+    return playlists
+        .where(
+          (playlist) =>
+              words.every((word) => playlist.name.toLowerCase().contains(word)),
+        )
+        .toList();
   }
 
   void syncFromDisk(List<Song> diskSongs) {
@@ -274,7 +283,13 @@ class MusicLibraryService {
     for (final diskSong in diskSongs) {
       final path = diskSong.filePath;
       if (path != null && !existingPaths.contains(path)) {
-        songs.add(Song(title: diskSong.title, filePath: path, dateAdded: diskSong.dateAdded));
+        songs.add(
+          Song(
+            title: diskSong.title,
+            filePath: path,
+            dateAdded: diskSong.dateAdded,
+          ),
+        );
       }
     }
   }

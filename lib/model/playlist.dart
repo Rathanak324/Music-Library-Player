@@ -1,4 +1,7 @@
 import 'song.dart';
+import 'package:uuid/uuid.dart';
+
+const Uuid _idGenerator = Uuid();
 
 class Playlist {
   String id;
@@ -9,11 +12,11 @@ class Playlist {
   List<Song>? songs= [];
 
   Playlist({
-    required this.id,
+    String? playlistId,
     required this.name,
     this.description,
     this.imagePath,
     required this.dateCreated,
     this.songs,
-  });
+  }) : id = playlistId ?? _idGenerator.v4();
 }

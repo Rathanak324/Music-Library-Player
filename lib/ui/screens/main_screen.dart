@@ -75,7 +75,12 @@ class _MainScreenState extends State<MainScreen> {
             onSongTap: onSongTap,
           ),
           MusicLibraryScreen(audioPlayerService: widget.audioPlayerService, musicLibraryService: widget.musicLibraryService, onRefresh: refreshFromDisk, onSongTap: onSongTap),
-          PlaylistLibraryScreen(),
+          
+          PlaylistLibraryScreen(
+            musicLibraryService: widget.musicLibraryService,
+            onSongTap: onSongTap,
+          ),
+                    
           ImportMusicScreen(
             audioLibraryService: widget.audioLibraryService,
             fileTransferService: widget.fileTransferService,
