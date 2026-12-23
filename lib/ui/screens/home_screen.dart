@@ -28,9 +28,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final List<Song> recentlyAdded = widget.musicLibraryService.sortSongsByDateAdded(ascending: false);
-    final List<Song> recentlyListened = widget.musicLibraryService.getRecentlyListenedFromHistory();
-    final List<Song> topPlayed = widget.musicLibraryService.getTopPlayedThisMonth();
+    List<Song> recentlyAdded = widget.musicLibraryService.sortSongsByDateAdded(ascending: false);
+    List<Song> recentlyListened = widget.musicLibraryService.getRecentlyListenedFromHistory();
+    List<Song> topPlayed = widget.musicLibraryService.getTopPlayedThisMonth();
 
     return RefreshIndicator(
         onRefresh: widget.onRefresh,

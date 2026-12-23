@@ -201,7 +201,7 @@ class MusicLibraryService {
 
     return ranked
         .where((song) => getPlayCount(song.id) > 0)
-        .take(10)
+        .take(5)
         .toList();
   }
 
@@ -264,17 +264,20 @@ class MusicLibraryService {
 
   void syncFromDisk(List<Song> diskSongs) {
     final List<String> existingPaths = [];
-    for (final song in songs) {
-      final path = song.filePath;
+
+    for (Song song in songs) {
+      String? path = song.filePath;
+
       if (path != null) {
         existingPaths.add(path);
       }
     }
 
-    for (final diskSong in diskSongs) {
-      final path = diskSong.filePath;
+    for (Song song in diskSongs) {
+      String? path = song.filePath;
+      
       if (path != null && !existingPaths.contains(path)) {
-        songs.add(Song(title: diskSong.title, filePath: path, dateAdded: diskSong.dateAdded));
+        songs.add(Song(title: song.title, filePath: path, dateAdded: song.dateAdded));
       }
     }
   }

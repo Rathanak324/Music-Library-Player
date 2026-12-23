@@ -27,7 +27,7 @@ class _ImportMusicScreenState extends State<ImportMusicScreen> {
     localIp = widget.fileTransferService.localIp;
   }
 
-  Future<void> _toggleServer() async {
+  Future<void> toggleServer() async {
     if (widget.fileTransferService.server != null) {
       await widget.fileTransferService.stop();
     } else {
@@ -43,7 +43,6 @@ class _ImportMusicScreenState extends State<ImportMusicScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final host = localIp ?? '<phone-ip>';
 
     return Center(
       child: Padding(
@@ -53,13 +52,13 @@ class _ImportMusicScreenState extends State<ImportMusicScreen> {
           children: [
             Text(
               running
-                  ? 'Server is running.\nOpen http://$host:8080 in your laptop browser.'
-                  : 'Server is stopped.',
+                  ? 'Server is running.\nOpen http://$localIp:8080 in your laptop browser.'
+                  : 'Server has stopped.',
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 12),
             ElevatedButton(
-              onPressed: _toggleServer,
+              onPressed: toggleServer,
               child: Text(running ? 'Stop Server' : 'Start Server'),
             ),
           ],
