@@ -5,7 +5,7 @@ const Uuid _idGenerator = Uuid();
 class Song {
   final String id;
   String title;
-  final String? filePath;
+  final String filePath;
   final DateTime dateAdded;
 
   Song({

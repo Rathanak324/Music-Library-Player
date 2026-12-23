@@ -6,11 +6,11 @@ const Uuid _idGenerator = Uuid();
 class PlaybackHistory {
   final String id;
   final Song song;
-  final Duration? listenedDuration;
+  final Duration listenedDuration;
 
   PlaybackHistory({
     String? id,
     required this.song,
-    this.listenedDuration,
+    required this.listenedDuration,
   }) : id = id ?? _idGenerator.v4();
 }

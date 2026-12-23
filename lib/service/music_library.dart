@@ -12,7 +12,7 @@ class MusicLibraryService {
   void addSong({
     required String songId,
     required String songTitle,
-    String? filePath,
+    required String filePath,
     DateTime? dateAdded,
   }) {
     final existing = _findSongOrNull(songId);
@@ -165,7 +165,7 @@ class MusicLibraryService {
       throw Exception('Song $songId not found');
     }
 
-    playbackHistory.add(PlaybackHistory(song: song));
+    playbackHistory.add(PlaybackHistory(song: song, listenedDuration: Duration.zero));
   }
 
   void resetPlaybackHistoryEveryMonth() {
@@ -271,22 +271,17 @@ class MusicLibraryService {
         .toList();
   }
 
+
   void syncFromDisk(List<Song> diskSongs) {
     final List<String> existingPaths = [];
 
     for (Song song in songs) {
-      String? path = song.filePath;
-
-      if (path != null) {
-        existingPaths.add(path);
-      }
+        existingPaths.add(song.filePath);
     }
 
     for (Song song in diskSongs) {
-      String? path = song.filePath;
-      
-      if (path != null && !existingPaths.contains(path)) {
-        songs.add(Song(title: song.title, filePath: path, dateAdded: song.dateAdded));
+      if (!existingPaths.contains(song.filePath)) {
+        songs.add(Song(title: song.title, filePath: song.filePath, dateAdded: song.dateAdded));
       }
     }
   }

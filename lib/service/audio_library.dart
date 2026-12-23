@@ -22,7 +22,9 @@ class AudioLibraryService {
     
     await for (var entity in downloadDir.list()) {
       if (entity is File && entity.path.toLowerCase().endsWith('.mp3')) {
-        songs.add(Song(id: entity.path, title: entity.path, filePath: entity.path, dateAdded: DateTime.now()));
+        final title = entity.uri.pathSegments.last;
+
+        songs.add(Song(id: entity.path, title: title, filePath: entity.path, dateAdded: DateTime.now()));
       }
     }
     
