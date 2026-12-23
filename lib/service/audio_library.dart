@@ -18,21 +18,14 @@ class AudioLibraryService {
   Future<List<Song>> loadDeviceAudios() async {
     if (!(await ensureAudioPermission())) return [];
 
-    final List<Song> songs = [];
+    List<Song> songs = [];
     
     await for (var entity in downloadDir.list()) {
       if (entity is File && entity.path.toLowerCase().endsWith('.mp3')) {
-        String fileName = entity.uri.pathSegments.last;
-        String title = fileName.substring(0, fileName.length - 4);
-
-        songs.add(Song(id: entity.path, title: title, filePath: entity.path, dateAdded: DateTime.now()));
+        songs.add(Song(id: entity.path, title: entity.path, filePath: entity.path, dateAdded: DateTime.now()));
       }
     }
+    
     return songs;
   }
-
-  Future<void> scanUploadedFile(String filePath) async {
-    await audioQuery.scanMedia(filePath);
-  }
-
 }
