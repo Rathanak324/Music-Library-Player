@@ -1,5 +1,3 @@
-
-
 import 'package:flutter/material.dart';
 import 'package:flutter_project/model/song.dart';
 import 'package:flutter_project/service/audio_library.dart';
@@ -31,7 +29,6 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   int currentIndex = 0;
-  List<Song> _songs = [];
 
   @override
   void initState() {
@@ -39,30 +36,32 @@ class _MainScreenState extends State<MainScreen> {
     _refreshFromDisk();
   }
 
-  Future<void> _refreshFromDisk() async {
+  Future<void> _onSongTap(Song song) async {
+    final playerService = widget.audioPlayerService;
+
+    if (playerService.currentSong?.id == song.id) {
+      playerService.togglePlayPause();
+      setState(() {});
+      return;
+    }
+
+    await playerService.playSong(song);
     if (!mounted) return;
 
-    try {
-      final diskSongs = await widget.audioLibraryService.loadDeviceAudios();
-      if (!mounted) return;
-      widget.musicLibraryService.syncFromDisk(diskSongs);
-      setState(() {
-        _songs = List<Song>.unmodifiable(widget.musicLibraryService.songs);
-      });
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to refresh library: $e')),
-      );
-    }
+    widget.musicLibraryService.addPlaybackHistory(
+      songId: song.id,
+    );
+
+    setState(() {});
   }
 
-  @override
-  void dispose() {
-    widget.fileTransferService.dispose();
-    widget.audioPlayerService.dispose();
-    super.dispose();
-  }
+  Future<void> _refreshFromDisk() async {
+    final diskSongs = await widget.audioLibraryService.loadDeviceAudios();
+    if (!mounted) return;
+
+    widget.musicLibraryService.syncFromDisk(diskSongs);
+    setState(() {});
+}
 
   @override
   Widget build(BuildContext context) {
@@ -71,9 +70,9 @@ class _MainScreenState extends State<MainScreen> {
         index: currentIndex,
         children: [
           HomeScreen(
-            songs: _songs,
             onRefresh: _refreshFromDisk,
-            audioPlayerService: widget.audioPlayerService,
+            musicLibraryService: widget.musicLibraryService,
+            onSongTap: _onSongTap,
           ),
           const MusicLibraryScreen(),
           const PlaylistLibraryScreen(),

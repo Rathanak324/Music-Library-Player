@@ -17,18 +17,18 @@ class ImportMusicScreen extends StatefulWidget {
 }
 
 class _ImportMusicScreenState extends State<ImportMusicScreen> {
-  bool _running = false;
-  String? _localIp;
+  bool running = false;
+  String? localIp;
 
   @override
   void initState() {
     super.initState();
-    _running = widget.fileTransferService.isRunning;
-    _localIp = widget.fileTransferService.localIp;
+    running = widget.fileTransferService.server != null;
+    localIp = widget.fileTransferService.localIp;
   }
 
   Future<void> _toggleServer() async {
-    if (widget.fileTransferService.isRunning) {
+    if (widget.fileTransferService.server != null) {
       await widget.fileTransferService.stop();
     } else {
       await widget.fileTransferService.start();
@@ -36,14 +36,14 @@ class _ImportMusicScreenState extends State<ImportMusicScreen> {
 
     if (!mounted) return;
     setState(() {
-      _running = widget.fileTransferService.isRunning;
-      _localIp = widget.fileTransferService.localIp;
+      running = widget.fileTransferService.server != null;
+      localIp = widget.fileTransferService.localIp;
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final host = _localIp ?? '<phone-ip>';
+    final host = localIp ?? '<phone-ip>';
 
     return Center(
       child: Padding(
@@ -52,7 +52,7 @@ class _ImportMusicScreenState extends State<ImportMusicScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              _running
+              running
                   ? 'Server is running.\nOpen http://$host:8080 in your laptop browser.'
                   : 'Server is stopped.',
               textAlign: TextAlign.center,
@@ -60,7 +60,7 @@ class _ImportMusicScreenState extends State<ImportMusicScreen> {
             const SizedBox(height: 12),
             ElevatedButton(
               onPressed: _toggleServer,
-              child: Text(_running ? 'Stop Server' : 'Start Server'),
+              child: Text(running ? 'Stop Server' : 'Start Server'),
             ),
           ],
         ),

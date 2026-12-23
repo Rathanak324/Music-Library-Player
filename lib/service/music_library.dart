@@ -22,7 +22,6 @@ class MusicLibraryService {
 
     songs.add(
       Song(
-        id: songId,
         title: songTitle,
         filePath: filePath,
         dateAdded: dateAdded ?? DateTime.now(),
@@ -154,7 +153,7 @@ class MusicLibraryService {
     return null;
   }
 
-  PlaybackHistory? _findPlaybackHistoryOrNull(String playbackHistoryId) {
+  PlaybackHistory? _findPlaybackHistoryOrNull(String? playbackHistoryId) {
     for (final history in playbackHistory) {
       if (history.id == playbackHistoryId) {
         return history;
@@ -163,11 +162,7 @@ class MusicLibraryService {
     return null;
   }
 
-  void addPlaybackHistory({
-    required String playbackHistoryId,
-    required String songId,
-    required Duration listenedDuration,
-  }) {
+  void addPlaybackHistory({required String songId, String? playbackHistoryId}) {
     if (_findPlaybackHistoryOrNull(playbackHistoryId) != null) {
       throw Exception('PlaybackHistory $playbackHistoryId already exists');
     }
@@ -179,9 +174,7 @@ class MusicLibraryService {
 
     playbackHistory.add(
       PlaybackHistory(
-        id: playbackHistoryId,
         song: song,
-        listenedDuration: listenedDuration,
       ),
     );
   }
@@ -196,26 +189,39 @@ class MusicLibraryService {
     }
   }
 
-  Duration calculateTotalTimePlayed(String songId) {
-    final song = _findSongOrNull(songId);
-    if (song == null) {
-      throw Exception('Song $songId not found');
-    }
-
-    var total = Duration.zero;
-    for (final history in playbackHistory) {
-      if (history.song.id == songId) {
-        total += history.listenedDuration;
-      }
-    }
-    return total;
+  int getPlayCount(String songId) {
+    return playbackHistory.where((entry) => entry.song.id == songId).length;
   }
 
-  List<Song> sortSongsByTitle({
-    required List<Song> songList,
-    bool ascending = true,
-  }) {
-    final sorted = [...songList];
+  List<Song> getTopPlayedThisMonth() {
+    resetPlaybackHistoryEveryMonth();
+
+    final ranked = [...songs];
+    ranked.sort((a, b) => getPlayCount(b.id).compareTo(getPlayCount(a.id)));
+
+    return ranked
+        .where((song) => getPlayCount(song.id) > 0)
+        .take(10)
+        .toList();
+  }
+
+  List<Song> getRecentlyListenedFromHistory() {
+    final Set<String> seen = {};
+    final List<Song> recent = [];
+
+    for (final entry in playbackHistory.reversed) {
+      if (seen.add(entry.song.id)) {
+        recent.add(entry.song);
+      }
+      if (recent.length == 5) {
+        break;
+      }
+    }
+    return recent;
+  }
+
+  List<Song> sortSongsByTitle({bool ascending = true}) {
+    final sorted = [...songs];
     sorted.sort(
       (a, b) => ascending
           ? a.title.toLowerCase().compareTo(b.title.toLowerCase())
@@ -224,11 +230,8 @@ class MusicLibraryService {
     return sorted;
   }
 
-  List<Song> sortSongsByDateAdded({
-    required List<Song> songList,
-    bool ascending = true,
-  }) {
-    final sorted = [...songList];
+  List<Song> sortSongsByDateAdded({bool ascending = true}) {
+    final sorted = [...songs];
     sorted.sort(
       (a, b) => ascending
           ? a.dateAdded.compareTo(b.dateAdded)
@@ -237,11 +240,8 @@ class MusicLibraryService {
     return sorted;
   }
 
-  List<Playlist> sortPlaylistsByTitle({
-    required List<Playlist> songList,
-    bool ascending = true,
-  }) {
-    final sorted = [...songList];
+  List<Playlist> sortPlaylistsByTitle({bool ascending = true}) {
+    final sorted = [...playlists];
     sorted.sort(
       (a, b) => ascending
           ? a.name.toLowerCase().compareTo(b.name.toLowerCase())
@@ -250,11 +250,8 @@ class MusicLibraryService {
     return sorted;
   }
 
-  List<Playlist> sortPlaylistByDateAdded({
-    required List<Playlist> songList,
-    bool ascending = true,
-  }) {
-    final sorted = [...songList];
+  List<Playlist> sortPlaylistByDateAdded({bool ascending = true}) {
+    final sorted = [...playlists];
     sorted.sort(
       (a, b) => ascending
           ? a.dateCreated.compareTo(b.dateCreated)
@@ -264,15 +261,18 @@ class MusicLibraryService {
   }
 
   void syncFromDisk(List<Song> diskSongs) {
-    final ids = diskSongs.map((s) => s.id).toSet();
-    songs.removeWhere((s) => !ids.contains(s.id));
+    final List<String> existingPaths = [];
+    for (final song in songs) {
+      final path = song.filePath;
+      if (path != null) {
+        existingPaths.add(path);
+      }
+    }
 
-    for (final song in diskSongs) {
-      final index = songs.indexWhere((s) => s.id == song.id);
-      if (index == -1) {
-        songs.add(song);
-      } else {
-        songs[index] = song;
+    for (final diskSong in diskSongs) {
+      final path = diskSong.filePath;
+      if (path != null && !existingPaths.contains(path)) {
+        songs.add(Song(title: diskSong.title, filePath: path, dateAdded: diskSong.dateAdded));
       }
     }
   }
