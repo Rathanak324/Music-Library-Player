@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../model/song.dart';
 import '../../service/audio_player.dart';
 import '../../service/music_library.dart';
@@ -35,7 +36,6 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen> {
     super.dispose();
   }
 
-  
   Future<void> handleSongTap(Song song) async {
     await widget.onSongTap(song);
   }
@@ -60,15 +60,9 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen> {
           ascending: true,
         );
       case LibrarySortOption.aToZ:
-        return service.sortSongsByTitle(
-          songList: filtered,
-          ascending: true,
-        );
+        return service.sortSongsByTitle(songList: filtered, ascending: true);
       case LibrarySortOption.zToA:
-        return service.sortSongsByTitle(
-          songList: filtered,
-          ascending: false,
-        );
+        return service.sortSongsByTitle(songList: filtered, ascending: false);
     }
   }
 

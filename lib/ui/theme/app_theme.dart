@@ -11,45 +11,26 @@ class AppTheme {
   static const Color textMuted = Color(0xFFB2B3B7);
   static const Color border = Color(0xFF393A3E);
 
-  static ThemeData get dark {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: primary,
-      brightness: Brightness.dark,
-    ).copyWith(
-      primary: primary,
-      surface: background,
-      surfaceContainerHighest: surfaceBox,
-      onSurface: textPrimary,
-      onSurfaceVariant: textMuted,
-      outlineVariant: border,
-    );
+  static final ThemeData theme = ThemeData(
+    useMaterial3: true,
+    brightness: Brightness.dark,
+      
+    scaffoldBackgroundColor: background,
 
-    return ThemeData(
-      useMaterial3: true,
-      colorScheme: colorScheme,
-      scaffoldBackgroundColor: background,
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: surface,
-        prefixIconColor: primary,
-        hintStyle: const TextStyle(color: textMuted),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(28),
-          borderSide: const BorderSide(color: border),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(28),
-          borderSide: const BorderSide(color: primary),
-        ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: surface,
+      prefixIconColor: primary,
+      hintStyle: const TextStyle(color: textMuted),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(28),
+        borderSide: BorderSide(color: border),
       ),
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: surface,
-        indicatorColor: Colors.transparent,
-        iconTheme: WidgetStateProperty.resolveWith((states) {
-          final selected = states.contains(WidgetState.selected);
-          return IconThemeData(color: selected ? primary : textMuted);
-        }),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(28),
+        borderSide: BorderSide(color: primary),
       ),
-    );
-  }
+    ),
+
+  );
 }

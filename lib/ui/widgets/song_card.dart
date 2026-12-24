@@ -4,11 +4,7 @@ import '../../model/song.dart';
 import '../theme/app_theme.dart';
 
 class SongCard extends StatelessWidget {
-  const SongCard({
-    super.key,
-    required this.song,
-    required this.onTap,
-  });
+  const SongCard({super.key, required this.song, required this.onTap});
 
   final Song song;
   final VoidCallback onTap;

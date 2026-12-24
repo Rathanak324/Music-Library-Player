@@ -4,7 +4,7 @@ import 'package:flutter_project/service/music_library.dart';
 import 'package:flutter_project/ui/theme/app_theme.dart';
 import 'package:flutter_project/ui/widgets/horizontal_song_list.dart';
 
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
     required this.onRefresh,
@@ -17,61 +17,53 @@ class HomeScreen extends StatefulWidget {
   final Future<void> Function(Song song) onSongTap;
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
-}
-
-class _HomeScreenState extends State<HomeScreen> {
- 
-  Future<void> handleSongTap(Song song) async {
-    await widget.onSongTap(song);
-  }
-
-  @override
   Widget build(BuildContext context) {
-    List<Song> recentlyAdded = widget.musicLibraryService.sortSongsByDateAdded(ascending: false);
-    List<Song> recentlyListened = widget.musicLibraryService.getRecentlyListenedFromHistory();
-    List<Song> topPlayed = widget.musicLibraryService.getTopPlayedThisMonth();
+    final recentlyAdded = musicLibraryService.sortSongsByDateAdded(
+      ascending: false,
+    );
+    final recentlyListened = musicLibraryService
+        .getRecentlyListenedFromHistory();
+    final topPlayed = musicLibraryService.getTopPlayedThisMonth();
 
-    return RefreshIndicator(
-        onRefresh: widget.onRefresh,
-        child: ListView(
-          padding: EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-          children: [
-            HorizontalSongList(
-              title: 'Recently Added',
-              songs: recentlyAdded,
-              onSongTap: handleSongTap,
-            ),
-            SizedBox(height: 28),
-            HorizontalSongList(
-              title: 'Recently Listened',
-              songs: recentlyListened,
-              onSongTap: handleSongTap,
-            ),
-            SizedBox(height: 28),
-            Text(
-              'Top Played This Month',
-               style: TextStyle(
-                color: AppTheme.textPrimary,
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            SizedBox(height: 12),
-            if (topPlayed.isEmpty)
-              Text('No played songs this month yet.')
-            else
-              ...topPlayed.map((song) {
-                int count = widget.musicLibraryService.getPlayCount(song.id);
-                return ListTile(
-                  title: Text(
-                    song.title,
-                  ),
-                  subtitle: Text('$count ${count == 1 ? 'play' : 'plays'}'),
-                );
-              }),
-          ],
+   return RefreshIndicator(
+  onRefresh: onRefresh,
+  child: ListView(
+    physics: const AlwaysScrollableScrollPhysics(),
+    padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
+    children: [
+      HorizontalSongList(
+        title: 'Recently Added',
+        songs: recentlyAdded,
+        onSongTap: onSongTap,
+      ),
+      const SizedBox(height: 28),
+      HorizontalSongList(
+        title: 'Recently Listened',
+        songs: recentlyListened,
+        onSongTap: onSongTap,
+      ),
+      const SizedBox(height: 28),
+      const Text(
+        'Top Played This Month',
+        style: TextStyle(
+          color: AppTheme.textPrimary,
+          fontSize: 20,
+          fontWeight: FontWeight.bold,
         ),
-      );
+      ),
+      const SizedBox(height: 12),
+      if (topPlayed.isEmpty)
+        const Text('No played songs this month yet.')
+      else
+        ...topPlayed.map((song) {
+          final count = musicLibraryService.getPlayCount(song.id);
+          return ListTile(
+            title: Text(song.title),
+            subtitle: Text('$count ${count == 1 ? 'play' : 'plays'}'),
+          );
+        }),
+    ],
+  ),
+); 
   }
 }

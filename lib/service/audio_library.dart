@@ -1,11 +1,9 @@
 import 'dart:async';
 import 'dart:io';
-import 'package:on_audio_query_pluse/on_audio_query.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../model/song.dart';
 
 class AudioLibraryService {
-  final OnAudioQuery audioQuery = OnAudioQuery();
   final Directory downloadDir = Directory('/storage/emulated/0/Download');
 
   Future<bool> ensureAudioPermission() async {

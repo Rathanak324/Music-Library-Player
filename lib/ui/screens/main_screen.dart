@@ -8,26 +8,20 @@ import 'package:flutter_project/ui/screens/home_screen.dart';
 import 'package:flutter_project/ui/screens/import_music_screen.dart';
 import 'package:flutter_project/ui/screens/music_library_screen.dart';
 import 'package:flutter_project/ui/screens/playlist_library_screen.dart';
+import 'package:flutter_project/ui/theme/app_theme.dart';
 
 class MainScreen extends StatefulWidget {
-  final MusicLibraryService musicLibraryService;
-  final AudioLibraryService audioLibraryService;
-  final AudioPlayerService audioPlayerService;
-  final FileTransferService fileTransferService;
-
-  const MainScreen({
-    super.key,
-    required this.musicLibraryService,
-    required this.audioLibraryService,
-    required this.audioPlayerService,
-    required this.fileTransferService,
-  });
+  const MainScreen({super.key});
 
   @override
   State<MainScreen> createState() => _MainScreenState();
 }
 
 class _MainScreenState extends State<MainScreen> {
+  final AudioLibraryService audioLibraryService = AudioLibraryService();
+  final FileTransferService fileTransferService = FileTransferService();
+  final AudioPlayerService audioPlayerService = AudioPlayerService();
+  final MusicLibraryService musicLibraryService = MusicLibraryService();
   int currentIndex = 0;
 
   @override
@@ -37,18 +31,16 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   Future<void> onSongTap(Song song) async {
-    final playerService = widget.audioPlayerService;
-
-    if (playerService.currentSong?.id == song.id) {
-      playerService.togglePlayPause();
+    if (audioPlayerService.currentSong?.id == song.id) {
+      audioPlayerService.togglePlayPause();
       setState(() {});
       return;
     }
 
-    await playerService.playSong(song);
+    await audioPlayerService.playSong(song);
     if (!mounted) return;
 
-    widget.musicLibraryService.addPlaybackHistory(
+    musicLibraryService.addPlaybackHistory(
       songId: song.id,
     );
 
@@ -56,10 +48,10 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   Future<void> refreshFromDisk() async {
-    final diskSongs = await widget.audioLibraryService.loadDeviceAudios();
+    final diskSongs = await audioLibraryService.loadDeviceAudios();
     if (!mounted) return;
 
-    widget.musicLibraryService.syncFromDisk(diskSongs);
+    musicLibraryService.syncFromDisk(diskSongs);
     setState(() {});
 }
 
@@ -71,23 +63,25 @@ class _MainScreenState extends State<MainScreen> {
         children: [
           HomeScreen(
             onRefresh: refreshFromDisk,
-            musicLibraryService: widget.musicLibraryService,
+            musicLibraryService: musicLibraryService,
             onSongTap: onSongTap,
           ),
-          MusicLibraryScreen(audioPlayerService: widget.audioPlayerService, musicLibraryService: widget.musicLibraryService, onRefresh: refreshFromDisk, onSongTap: onSongTap),
+          MusicLibraryScreen(audioPlayerService: audioPlayerService, musicLibraryService: musicLibraryService, onRefresh: refreshFromDisk, onSongTap: onSongTap),
           
           PlaylistLibraryScreen(
-            musicLibraryService: widget.musicLibraryService,
+            musicLibraryService: musicLibraryService,
             onSongTap: onSongTap,
           ),
                     
           ImportMusicScreen(
-            audioLibraryService: widget.audioLibraryService,
-            fileTransferService: widget.fileTransferService,
+            audioLibraryService: audioLibraryService,
+            fileTransferService: fileTransferService,
           ),
         ],
       ),
       bottomNavigationBar: NavigationBar(
+        backgroundColor: AppTheme.surface,
+        indicatorColor: Colors.transparent,
         selectedIndex: currentIndex,
         onDestinationSelected: (index) {
           setState(() {
@@ -95,10 +89,10 @@ class _MainScreenState extends State<MainScreen> {
           });
         },
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.home), label: 'home'),
-          NavigationDestination(icon: Icon(Icons.music_note), label: 'Music Library'),
-          NavigationDestination(icon: Icon(Icons.playlist_add), label: 'Playlist Library'),
-          NavigationDestination(icon: Icon(Icons.add), label: 'Import Music'),
+          NavigationDestination(icon: Icon(Icons.home, color: AppTheme.primary), label: 'home'),
+          NavigationDestination(icon: Icon(Icons.music_note, color: AppTheme.primary), label: 'Music Library'),
+          NavigationDestination(icon: Icon(Icons.playlist_add, color: AppTheme.primary), label: 'Playlist Library'),
+          NavigationDestination(icon: Icon(Icons.add, color: AppTheme.primary), label: 'Import Music'),
         ],
       ),
     );

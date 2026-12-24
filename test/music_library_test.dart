@@ -1,17 +1,15 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:flutter_project/service/music_library.dart';
 
 void main() {
 test('addSong and removeSong work properly and throw on invalid IDs', () {
-    final library = MusicLibrary();
+    final library = MusicLibraryService();
 
     library.addSong(
       songId: 's1',
       songTitle: 'Song A',
-      duration: const Duration(minutes: 3, seconds: 15),
-      filePath: null,
+      filePath: '',
     );
     expect(library.songs.length, 1);
     expect(library.songs.first.title, 'Song A');
@@ -21,8 +19,7 @@ test('addSong and removeSong work properly and throw on invalid IDs', () {
       () => library.addSong(
         songId: 's1',
         songTitle: 'Duplicate',
-        duration: const Duration(minutes: 2),
-        filePath: null,
+        filePath: '',
       ),
       throwsException,
     );
@@ -36,7 +33,7 @@ test('addSong and removeSong work properly and throw on invalid IDs', () {
   });
 
   test('addPlaylist and removePlaylist work properly and throw on invalid IDs', () {
-    final library = MusicLibrary();
+    final library = MusicLibraryService();
 
     library.addPlaylist(playlistId: 'p1', playlistName: 'Workout Mix');
     expect(library.playlists.length, 1);
@@ -57,13 +54,12 @@ test('addSong and removeSong work properly and throw on invalid IDs', () {
   });
 
 test('addSongToPlaylist and removeSongFromPlaylist manage playlist songs', () {
-    final library = MusicLibrary();
+    final library = MusicLibraryService();
 
     library.addSong(
       songId: 's1',
       songTitle: 'Shape of You',
-      duration: const Duration(minutes: 2, seconds: 30),
-      filePath: null,
+      filePath: '',
     );
     library.addPlaylist(playlistId: 'p1', playlistName: 'Favorites');
 
@@ -101,13 +97,12 @@ test('addSongToPlaylist and removeSongFromPlaylist manage playlist songs', () {
   });
 
   test('renameSong and renamePlaylist update names and throw when not found', () {
-    final library = MusicLibrary();
+    final library = MusicLibraryService();
 
     library.addSong(
       songId: 's1',
       songTitle: 'Old Song Name',
-      duration: const Duration(minutes: 3),
-      filePath: null,
+      filePath: '',
     );
     library.addPlaylist(playlistId: 'p1', playlistName: 'Old Playlist Name');
 
@@ -122,25 +117,22 @@ test('addSongToPlaylist and removeSongFromPlaylist manage playlist songs', () {
   });
 
   test('searchSongsByTitle matches by single letter, partial word, and multi-word', () {
-    final library = MusicLibrary();
+    final library = MusicLibraryService();
 
 library.addSong(
       songId: 's1',
       songTitle: 'Midnight City',
-      duration: const Duration(minutes: 4, seconds: 3),
-      filePath: null,
+      filePath: '',
     );
     library.addSong(
       songId: 's2',
       songTitle: 'Midnight Rain',
-      duration: const Duration(minutes: 2, seconds: 54),
-      filePath: null,
+      filePath: '',
     );
     library.addSong(
       songId: 's3',
       songTitle: 'Hotel California',
-      duration: const Duration(minutes: 6, seconds: 30),
-      filePath: null,
+      filePath: '',
     );
 
     // Empty or whitespace-only query returns empty list
@@ -159,58 +151,25 @@ expect(library.searchSongsByTitle(''), isEmpty);
     expect(library.searchSongsByTitle('midnight california'), isEmpty);
   });
 
-  test('calculateTotalTimePlayed sums listenedDuration for a specific song', () {
-    final library = MusicLibrary();
-
-    library.addSong(
-      songId: 's1',
-      songTitle: 'Cruel Summer',
-      duration: const Duration(minutes: 2, seconds: 58),
-      filePath: null,
-    );
-    library.addSong(
-      songId: 's2',
-      songTitle: 'Levitating',
-      duration: const Duration(minutes: 3, seconds: 23),
-      filePath: null,
-    );
-
-
-    library.addPlaybackHistory(playbackHistoryId: 'h1', songId: 's1', listenedDuration: const Duration(minutes: 1, seconds: 30));
-    library.addPlaybackHistory(playbackHistoryId: 'h2', songId: 's1', listenedDuration: const Duration(minutes: 1, seconds: 30));
-    library.addPlaybackHistory(playbackHistoryId: 'h3', songId: 's2', listenedDuration: const Duration(minutes: 1, seconds: 30));
-      
-
-    expect(
-      library.calculateTotalTimePlayed('s1'),
-      const Duration(minutes: 3, seconds: 00),
-    );
-    expect(
-      () => library.calculateTotalTimePlayed('unknown'),throwsException );
-  });
-
   test('sort songs ascending and descending', () {
-    final library = MusicLibrary();
+    final library = MusicLibraryService();
 
     library.addSong(
       songId: 's1',
       songTitle: 'Yellow',
-      duration: const Duration(minutes: 2, seconds: 58),
-      filePath: null,
+      filePath: '',
       dateAdded: DateTime(2026, 1, 1),
     );
     library.addSong(
       songId: 's2',
       songTitle: 'Attention',
-      duration: const Duration(minutes: 1, seconds: 20),
-      filePath: null,
+      filePath: '',
       dateAdded: DateTime(2026, 1, 3),
     );
     library.addSong(
       songId: 's3',
       songTitle: 'Perfect',
-      duration: const Duration(minutes: 2, seconds: 23),
-      filePath: null,
+      filePath: '',
       dateAdded: DateTime(2026, 1, 2),
     );
 
@@ -225,15 +184,6 @@ expect(library.searchSongsByTitle(''), isEmpty);
     );
 
     expect(
-      library.sortSongsByDuration(songList: library.songs, ascending: true).map((s) => s.id),
-      ['s2', 's3', 's1'],
-    );
-    expect(
-      library.sortSongsByDuration(songList: library.songs, ascending: false).map((s) => s.id),
-      ['s1', 's3', 's2'],
-    );
-
-    expect(
       library.sortSongsByDateAdded(songList: library.songs, ascending: true).map((s) => s.id),
       ['s1', 's3', 's2'],
     );
@@ -244,7 +194,7 @@ expect(library.searchSongsByTitle(''), isEmpty);
   });
 
   test('sortPlaylistsByTitle sorts ascending and descending', () {
-    final library = MusicLibrary();
+    final library = MusicLibraryService();
 
     library.addPlaylist(
       playlistId: 'p1',
@@ -263,11 +213,11 @@ expect(library.searchSongsByTitle(''), isEmpty);
     );
 
     expect(
-      library.sortPlaylistsByTitle(songList: library.playlists, ascending: true).map((p) => p.name),
+      library.sortPlaylistsByTitle(playlistList: library.playlists, ascending: true).map((p) => p.name),
       ['chill', 'Party Mix', 'Workout'],
     );
     expect(
-      library.sortPlaylistsByTitle(songList: library.playlists, ascending: false).map((p) => p.name),
+      library.sortPlaylistsByTitle(playlistList: library.playlists, ascending: false).map((p) => p.name),
       ['Workout', 'Party Mix', 'chill'],
     );
 
@@ -275,7 +225,7 @@ expect(library.searchSongsByTitle(''), isEmpty);
   });
 
   test('sortPlaylistByDateAdded sorts ascending (oldest first) and descending (newest first)', () {
-    final library = MusicLibrary();
+    final library = MusicLibraryService();
 
     library.addPlaylist(
       playlistId: 'p1',
@@ -294,11 +244,11 @@ expect(library.searchSongsByTitle(''), isEmpty);
     );
 
     expect(
-      library.sortPlaylistByDateAdded(songList: library.playlists, ascending: true).map((p) => p.id),
+      library.sortPlaylistByDateAdded(playlistList: library.playlists, ascending: true).map((p) => p.id),
       ['p1', 'p3', 'p2'],
     );
     expect(
-      library.sortPlaylistByDateAdded(songList: library.playlists, ascending: false).map((p) => p.id),
+      library.sortPlaylistByDateAdded(playlistList: library.playlists, ascending: false).map((p) => p.id),
       ['p2', 'p3', 'p1'],
     );
 

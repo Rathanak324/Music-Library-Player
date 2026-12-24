@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
+
 enum LibrarySortOption { newest, oldest, aToZ, zToA }
 
 String librarySortLabel(LibrarySortOption option) {
@@ -27,8 +29,6 @@ class SortMenuButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8),
       child: Align(
@@ -49,11 +49,11 @@ class SortMenuButton extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.tune, color: colorScheme.primary),
+                Icon(Icons.tune, color: AppTheme.primary),
                 const SizedBox(width: 6),
                 Text(
                   librarySortLabel(selectedOption),
-                  style: TextStyle(color: colorScheme.onSurfaceVariant),
+                  style: TextStyle(color: AppTheme.textMuted),
                 ),
               ],
             ),

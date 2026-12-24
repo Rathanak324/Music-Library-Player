@@ -9,7 +9,7 @@ class AudioPlayerService {
   Future<void> playSong(Song song) async {
   
   if (song.filePath.isEmpty) {
-    throw Exception('Song filePath is missing');
+    throw Exception('Song file path is missing');
   }
 
   currentSong = song;

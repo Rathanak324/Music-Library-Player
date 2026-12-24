@@ -31,17 +31,23 @@ class HorizontalSongList extends StatelessWidget {
             fontWeight: FontWeight.bold,
           ),
         ),
-        const SizedBox(height: 14),
+        SizedBox(height: 14),
         SizedBox(
           height: 130,
           child: songs.isEmpty
-              ? Text("There are no songs")
+              ? const Text(
+                  'There are no songs',
+                  style: TextStyle(color: AppTheme.textPrimary),
+                )
               : Row(
-                children: [
-                  for (int i = 0 ; i < math.min(3, songs.length) ; i++)
-                     SongCard(song: songs[i], onTap: () => onSongTap(songs[i])),
-                ],
-              )
+                  children: [
+                    for (int i = 0; i < math.min(3, songs.length); i++)
+                      SongCard(
+                        song: songs[i],
+                        onTap: () => onSongTap(songs[i]),
+                      ),
+                  ],
+                ),
         ),
       ],
     );

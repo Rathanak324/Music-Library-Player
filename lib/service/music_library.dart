@@ -7,8 +7,6 @@ class MusicLibraryService {
   final List<Playlist> playlists = [];
   final List<PlaybackHistory> playbackHistory = [];
 
-  DateTime _currentHistoryMonth = DateTime.now();
-
   void addSong({
     required String songId,
     required String songTitle,
@@ -22,6 +20,7 @@ class MusicLibraryService {
 
     songs.add(
       Song(
+        id: songId,
         title: songTitle,
         filePath: filePath,
         dateAdded: dateAdded ?? DateTime.now(),
@@ -38,12 +37,14 @@ class MusicLibraryService {
   }
 
   void addPlaylist({
+    String? playlistId,
     required String playlistName,
     DateTime? dateAdded,
     String? description,
   }) {
     playlists.add(
       Playlist(
+        playlistId: playlistId,
         name: playlistName,
         dateCreated: dateAdded ?? DateTime.now(),
         description: description,
@@ -168,42 +169,26 @@ class MusicLibraryService {
     playbackHistory.add(PlaybackHistory(song: song, listenedDuration: Duration.zero));
   }
 
-  void resetPlaybackHistoryEveryMonth() {
-    final now = DateTime.now();
-
-    if (now.year != _currentHistoryMonth.year ||
-        now.month != _currentHistoryMonth.month) {
-      playbackHistory.clear();
-      _currentHistoryMonth = now;
-    }
-  }
 
   int getPlayCount(String songId) {
     return playbackHistory.where((entry) => entry.song.id == songId).length;
   }
 
   List<Song> getTopPlayedThisMonth() {
-    resetPlaybackHistoryEveryMonth();
-
     final ranked = [...songs];
     ranked.sort((a, b) => getPlayCount(b.id).compareTo(getPlayCount(a.id)));
 
-    return ranked.where((song) => getPlayCount(song.id) > 0).take(10).toList();
+    return ranked.where((song) => getPlayCount(song.id) > 0).take(5).toList();
   }
 
   List<Song> getRecentlyListenedFromHistory() {
-    final Set<String> seen = {};
-    final List<Song> recent = [];
+    Set<Song> recent = {};
 
     for (final entry in playbackHistory.reversed) {
-      if (seen.add(entry.song.id)) {
-        recent.add(entry.song);
-      }
-      if (recent.length == 5) {
-        break;
-      }
+      recent.add(entry.song);
     }
-    return recent;
+
+    return recent.toList();
   }
 
   List<Song> sortSongsByTitle({bool ascending = true, List<Song>? songList}) {

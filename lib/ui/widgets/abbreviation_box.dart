@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
+
 class AbbreviationBox extends StatelessWidget {
   const AbbreviationBox({
     super.key,
@@ -28,16 +30,15 @@ class AbbreviationBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     return Container(
       width: size,
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerHighest,
+        color: AppTheme.surfaceBox,
         borderRadius: BorderRadius.circular(borderRadius),
         border: Border.all(
-          color: isHighlighted ? colorScheme.primary : colorScheme.outlineVariant,
+          color: isHighlighted ? AppTheme.primary : AppTheme.border,
           width: isHighlighted ? 1.5 : 1,
         ),
       ),
@@ -46,7 +47,7 @@ class AbbreviationBox extends StatelessWidget {
         style: TextStyle(
           fontSize: size * 0.36,
           fontWeight: FontWeight.w600,
-          color: isHighlighted ? colorScheme.primary : colorScheme.onSurface,
+          color: isHighlighted ? AppTheme.primary : AppTheme.textPrimary,
         ),
       ),
     );

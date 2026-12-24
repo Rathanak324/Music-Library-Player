@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
+
 import '../../service/music_library.dart';
 class PlaylistNamingScreen extends StatefulWidget {
-  const PlaylistNamingScreen({
-    super.key,
-    required this.musicLibraryService,
-  });
+  const PlaylistNamingScreen({super.key, required this.musicLibraryService});
   final MusicLibraryService musicLibraryService;
   @override
   State<PlaylistNamingScreen> createState() => _PlaylistNamingScreenState();
 }
+
 class _PlaylistNamingScreenState extends State<PlaylistNamingScreen> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
@@ -34,7 +33,7 @@ class _PlaylistNamingScreenState extends State<PlaylistNamingScreen> {
     );
     Navigator.pop(context);
   }
-  
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
