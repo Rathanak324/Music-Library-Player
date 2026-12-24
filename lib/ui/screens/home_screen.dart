@@ -56,7 +56,7 @@ class HomeScreen extends StatelessWidget {
         const Text('No played songs this month yet.')
       else
         ...topPlayed.map((song) {
-          final count = musicLibraryService.getPlayCount(song.id);
+          int count = musicLibraryService.getPlayCount(song.id);
           return ListTile(
             title: Text(song.title),
             subtitle: Text('$count ${count == 1 ? 'play' : 'plays'}'),

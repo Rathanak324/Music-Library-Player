@@ -175,10 +175,10 @@ class MusicLibraryService {
   }
 
   List<Song> getTopPlayedThisMonth() {
-    final ranked = [...songs];
-    ranked.sort((a, b) => getPlayCount(b.id).compareTo(getPlayCount(a.id)));
+    final sorted = [...songs];
+    sorted.sort((a, b) => getPlayCount(b.id).compareTo(getPlayCount(a.id)));
 
-    return ranked.where((song) => getPlayCount(song.id) > 0).take(5).toList();
+    return sorted.where((song) => getPlayCount(song.id) > 0).take(5).toList();
   }
 
   List<Song> getRecentlyListenedFromHistory() {
